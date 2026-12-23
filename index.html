@@ -2230,9 +2230,9 @@ function exInfo(n,fromPick){
 let tT=null;function toast(t,undo){const el=$('#toast');undoFn=undo||null;el.innerHTML=`<span>${esc(t)}</span>${undo?'<button data-a="undo">Annuler</button>':''}`;el.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true;undoFn=null},undo?5000:3200)}
 
 /* ---------- actions ---------- */
-/* maintenir 3 s pour commencer */
+/* maintenir 2 s pour commencer */
 let hB=null,hA=null,hT=0;
-const HOLD=3000,hPos=f=>new DOMMatrix(getComputedStyle(f).transform).m41,tx3=v=>`translate3d(${v}px,0,0)`;
+const HOLD=2000,hPos=f=>new DOMMatrix(getComputedStyle(f).transform).m41,tx3=v=>`translate3d(${v}px,0,0)`;
 function hDown(ev){
   const b=ev.target.closest&&ev.target.closest('[data-hold]');if(!b||b.disabled||hB||ev.button>0)return;
   const f=b.querySelector('.fl');if(!f.animate)return;hB=b;hT=performance.now();try{b.setPointerCapture(ev.pointerId)}catch(e){}
