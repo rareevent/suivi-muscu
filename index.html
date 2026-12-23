@@ -499,10 +499,19 @@ body[data-tab=accueil] .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 6
 .wt0 .q b small{font-size:20px;font-weight:600;letter-spacing:0;color:#a4a4ab;margin-left:5px}.wt0 .no0{font-size:15px;line-height:1.4;color:#a4a4ab;padding:6px 0 2px}
 .wt0 svg.gr{display:block;width:100%;height:auto;margin-top:14px;overflow:visible}.wt0 .gr text{font:500 13px var(--sans);fill:#a4a4ab}
 #main>.cl0{margin:34px 4px 0}
-.cl0 .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.cl0 h2{font-size:17px}.cl0 .t span{font-size:15px;color:#a4a4ab}
+.cl0 .t{display:flex;justify-content:space-between;align-items:center;height:44px}.cl0 h2{font-size:17px;display:flex;align-items:baseline;gap:9px}.cl0 h2 span{font-size:15px;font-weight:400;color:#a4a4ab}
+.cl0 .t div{display:flex;margin-right:-10px}.cl0 .t button{width:44px;height:44px;display:grid;place-items:center;color:#fff}.cl0 .t button:disabled{color:#4a4a50}.cl0 .t svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cl0 .sg{display:grid;grid-template-columns:repeat(3,1fr);background:#151518;border-radius:16px;padding:3px;margin:6px 0 14px}.cl0 .sg button{height:40px;border-radius:13px;font-size:15px;font-weight:500;color:#a4a4ab}.cl0 .sg [aria-pressed=true]{background:#2c2c31;color:#fff;font-weight:600}
+.cl0 .bd{min-height:252px}
+.cl0 .g .h{height:20px;font-size:13px;color:#8f8f96}
+.cl0 .g.w>*{height:44px}.cl0 .g.w b{width:40px;height:40px;border-radius:20px;font-size:16px}
+.cl0 .ls{margin-top:12px}.cl0 .ls button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:54px;text-align:left;font-size:16px;font-weight:500;border-top:1px solid #1f1f23}.cl0 .ls button:first-child{border-top:0}.cl0 .ls small{display:block;font-size:14px;font-weight:400;color:#a4a4ab;margin-top:1px}.cl0 .ls button>span:last-child{font-size:15px;font-weight:400;color:#a4a4ab;white-space:nowrap}.cl0 .ls p{font-size:15px;color:#a4a4ab;padding:8px 0}
+.cl0 .y{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}.cl0 .y button{text-align:left;display:block;align-self:start}.cl0 .y button:disabled{opacity:1}
+.cl0 .y .n{display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:#a4a4ab;margin-bottom:4px}.cl0 .y .n b{color:#fff;font-weight:600}
+.cl0 .y .d{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5px}.cl0 .y .d i{aspect-ratio:1;border-radius:50%;background:#2c2c31}.cl0 .y .d i.fu{background:#17171a}.cl0 .y .d i.no{background:none}.cl0 .y .d i.on{background:#ff5a26}.cl0 .y .d i.td{box-shadow:0 0 0 1.5px #fff}
 .cl0 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:1px}
-.cl0 .g>*{height:28px;display:grid;place-items:center;font-size:15px;color:#a4a4ab;padding:0}.cl0 .g .fu{color:#77777e}
-.cl0 .g b{width:27px;height:27px;border-radius:14px;display:grid;place-items:center;font-weight:inherit}
+.cl0 .g>*{height:36px;display:grid;place-items:center;font-size:15px;color:#a4a4ab;padding:0}.cl0 .g .fu{color:#77777e}
+.cl0 .g b{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font-weight:inherit}
 .cl0 .on b{background:#ff5a26;color:#1a0700;font-weight:700}.cl0 .td b{box-shadow:inset 0 0 0 2px #fff;color:#fff;font-weight:700}.cl0 .on.td b{color:#1a0700}
 </style>
 <script>
@@ -1390,39 +1399,7 @@ function coachGen(){
 function coachAsk(){const q=($('#cq').value||'').trim();if(!q)return;const el=$('#cans');coachRun(`${COACH_SYS}\n\nVoici mes données :\n${coachCtx()}\n\nMa question : ${q}\n\nRéponds en 150 mots maximum, concrètement, en t'appuyant sur mes données.`,el)}
 
 /* ---------- calendrier semaine / mois / année ---------- */
-let calV='m',calO=0;
-function calCard(){
-  const{list:L,prs}=S(),now=new Date(),by={};for(const s of L)(by[s.s.slice(0,10)]||(by[s.s.slice(0,10)]=[])).push(s);
-  const on=k=>!!by[k],td=dk(now);let head='',body='',sum='';
-  const prN=arr=>arr.reduce((a,s)=>a+(prs[s.id]?.length||0),0);
-  if(calV==='s'){
-    const a=monday(now);a.setDate(a.getDate()+7*calO);const b=new Date(a);b.setDate(b.getDate()+7);const W=inRange(L,a,b);
-    head=calO===0?'Cette semaine':`Semaine du ${a.getDate()} ${MO[a.getMonth()]}`;
-    body=`<div class="cal wkv">${[...Array(7)].map((_,i)=>{const x=new Date(a);x.setDate(x.getDate()+i);const k=dk(x),ss=by[k]||[];return`<div><span class="h">${'LMMJVSD'[i]}</span><i class="${ss.length?'on':x>now?'fu':''} ${k===td?'td':''}">${x.getDate()}</i></div>`}).join('')}</div>
-    ${W.length?`<div class="rows">${W.map(s=>`<div data-a="sess" data-id="${esc(s.id)}" style="cursor:pointer"><span>${esc(s.t)}<small>${fdate(pd(s.s))}</small></span><span>${fdur(mins(s))}</span></div>`).join('')}</div>`:'<p class="note" style="margin-top:12px">Aucune séance cette semaine.</p>'}`;
-    sum=`<span><b>${W.length}</b> / ${META.goal} séances</span><span>·</span><span><b>${fn(W.reduce((x,s)=>x+vol(s),0)/1000,1)}</b> t</span><span>·</span><span><b>${prN(W)}</b> records</span>`;
-  }else if(calV==='m'){
-    const m1=new Date(now.getFullYear(),now.getMonth()+calO,1),m2=new Date(m1.getFullYear(),m1.getMonth()+1,1),m0=new Date(m1.getFullYear(),m1.getMonth()-1,1),MS=inRange(L,m1,m2),PS=inRange(L,m0,m1);
-    head=`${MOL[m1.getMonth()]}${m1.getFullYear()!==now.getFullYear()?' '+m1.getFullYear():''}`;
-    let c='LMMJVSD'.split('').map(x=>`<span class="h">${x}</span>`).join('');for(let i=0;i<(m1.getDay()+6)%7;i++)c+='<i class="no"></i>';
-    const dim=new Date(m1.getFullYear(),m1.getMonth()+1,0).getDate();for(let d=1;d<=dim;d++){const x=new Date(m1.getFullYear(),m1.getMonth(),d),k=dk(x);c+=`<i class="${on(k)?'on':x>now?'fu':''} ${k===td?'td':''}">${d}</i>`}
-    body=`<div class="cal">${c}</div>`;
-    const cmp=calO===0?MS.length-inRange(L,m0,new Date(m0.getFullYear(),m0.getMonth(),Math.min(now.getDate(),28)+1)).length:MS.length-PS.length;
-    sum=`<span><b>${MS.length}</b> séances</span><span>·</span><span><b>${prN(MS)}</b> records</span><span>·</span><span class="${cmp>=0?'up':''}">${cmp>=0?'+':''}${cmp} vs ${MO[m0.getMonth()].replace('.','')}</span>`;
-  }else{
-    const y=now.getFullYear()+calO,j1=new Date(y,0,1),st=monday(j1),end=new Date(y,11,31),YS=inRange(L,j1,new Date(y+1,0,1));
-    head=String(y);let c='',ml='',lastM=-1,col=0;const x=new Date(st);
-    while(x<=end||(x.getDay()+6)%7!==0){if((x.getDay()+6)%7===0){const mm=new Date(x);mm.setDate(mm.getDate()+3);if(mm.getMonth()!==lastM&&mm.getFullYear()===y){ml+=`<span style="grid-column:${col+1}">${'JFMAMJJASOND'[mm.getMonth()]}</span>`;lastM=mm.getMonth()}col++}
-      const k=dk(x),inY=x.getFullYear()===y;c+=`<i class="${!inY?'no':on(k)?'on':x>now?'fu':''} ${k===td?'td':''}"></i>`;x.setDate(x.getDate()+1);if(col>54)break}
-    const wk=new Set(YS.map(s=>dk(monday(pd(s.s))))).size,bm={};for(const s of YS){const m=pd(s.s).getMonth();bm[m]=(bm[m]||0)+1}const best=Object.entries(bm).sort((a,b)=>b[1]-a[1])[0];
-    body=`<div class="yrm" style="grid-template-columns:repeat(${col},minmax(0,1fr))">${ml}</div><div class="yr" style="grid-template-columns:repeat(${col},minmax(0,1fr))">${c}</div>`;
-    sum=`<span><b>${YS.length}</b> séances</span><span>·</span><span><b>${wk}</b> semaines actives</span>${best?`<span>·</span><span>top ${MO[best[0]].replace('.','')} (${best[1]})</span>`:''}`;
-  }
-  return `<section class="card"><div class="sh2"><span class="lb" style="color:var(--ink)">${head}</span><div style="display:flex;gap:4px"><button class="ib" data-a="calo" data-d="-1" aria-label="Précédent">${ic('chevl')}</button><button class="ib" data-a="calo" data-d="1" aria-label="Suivant" ${calO>=0?'disabled':''}>${ic('chev')}</button></div></div>
-  <div class="seg" style="margin-top:12px">${[['s','Semaine'],['m','Mois'],['a','Année']].map(([k,l])=>`<button data-a="calv" data-k="${k}" aria-pressed="${calV===k}">${l}</button>`).join('')}</div>
-  ${body}<div class="sum1">${sum}</div></section>`;
-}
-
+let calO=0;
 /* ---------- récap de fin de séance ---------- */
 function prevSame(s){const L=S().list;for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.id===s.id||x.s>=s.s)continue;if(s.rid?x.rid===s.rid||x.t===s.t:x.t===s.t)return x}return null}
 function exBest(e){let b=0;for(const t of e.s)b=Math.max(b,e1(t.w,t.r));return b}
@@ -1844,6 +1821,25 @@ function wHome(){
   if(e){const ref=new Date(pd(e.d+'T12:00'));ref.setDate(ref.getDate()-30);const k=dk(ref),o=[...L].reverse().find(w=>w.d<=k)||L[0],n=Math.round((pd(e.d+'T12:00')-pd(o.d+'T12:00'))/864e5),v=r1(e.kg-o.kg);sub=n>0?`${v>0?'+':v<0?'−':''}${fn(Math.abs(v),1)} kg en ${n} jour${n>1?'s':''}`:fdate(pd(e.d+'T12:00'))}
   return `<section class="nt0 wt0"><div class="t"><h2>Poids</h2><div><button data-a="wadd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div></div>${e?`<button class="c" data-a="go" data-t="corps"><span class="q"><b>${fn(e.kg,1)}<small>kg</small></b><span>${sub}</span></span>${wGraph(L)||'<span class="no0" style="display:block">La courbe apparaîtra dès ta deuxième pesée.</span>'}</button>`:'<p class="no0">Ajoute ta première pesée. La courbe se dessine à partir de la deuxième.</p>'}</section>`;
 }
+function calHome(){
+  const L=S().list,now=new Date(),td=dk(now),by={},V=META.calV||'m';for(const s of L)by[s.s.slice(0,10)]=s;
+  const cell=x=>{const k=dk(x),s=by[k],d=x.getDate(),cl=(s?'on ':'')+(k===td?'td':x>now?'fu':'');return s?`<button class="${cl}" data-a="sess" data-id="${esc(s.id)}" aria-label="${d} ${MO[x.getMonth()]}, séance ${esc(niceT(s.t))}"><b>${d}</b></button>`:`<span class="${cl}"><b>${d}</b></span>`};
+  const hd='LMMJVSD'.split('').map(c=>`<span class="h">${c}</span>`).join('');let head,W,body;
+  if(V==='s'){
+    const a=monday(now);a.setDate(a.getDate()+7*calO);const b=new Date(a);b.setDate(b.getDate()+7);const z=new Date(b);z.setDate(z.getDate()-1);W=inRange(L,a,b);
+    head=calO===0?'Cette semaine':`${a.getDate()}${a.getMonth()!==z.getMonth()?' '+MO[a.getMonth()]:''} au ${z.getDate()} ${MO[z.getMonth()]}${z.getFullYear()!==now.getFullYear()?' '+z.getFullYear():''}`;
+    body=`<div class="g w">${hd}${[...Array(7)].map((_,i)=>{const x=new Date(a);x.setDate(x.getDate()+i);return cell(x)}).join('')}</div><div class="ls">${W.map(s=>`<button data-a="sess" data-id="${esc(s.id)}"><span>${esc(niceT(s.t))}<small>${fdate(pd(s.s))}</small></span><span>${fdur(mins(s))}</span></button>`).join('')||'<p>Aucune séance cette semaine-là.</p>'.replace(calO===0?'-là':'','')}</div>`;
+  }else if(V==='a'){
+    const y=now.getFullYear()+calO;W=inRange(L,new Date(y,0,1),new Date(y+1,0,1));head=y;
+    body=`<div class="y">${[...Array(12)].map((_,m)=>{const m1=new Date(y,m,1),n=inRange(W,m1,new Date(y,m+1,1)).length,dim=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<(m1.getDay()+6)%7;i++)c+='<i class="no"></i>';for(let d=1;d<=dim;d++){const x=new Date(y,m,d),k=dk(x);c+=`<i class="${by[k]?'on ':''}${k===td?'td':x>now?'fu':''}"></i>`}
+      return`<button data-a="calmo" data-y="${y}" data-m="${m}" ${m1>now?'disabled':''} aria-label="${MOL[m]} ${y}, ${n} séance${n>1?'s':''}"><span class="n"><span>${MO[m].replace('.','')}</span>${n?`<b>${n}</b>`:''}</span><span class="d">${c}</span></button>`}).join('')}</div>`;
+  }else{
+    const m1=new Date(now.getFullYear(),now.getMonth()+calO,1),y=m1.getFullYear(),m=m1.getMonth();W=inRange(L,m1,new Date(y,m+1,1));head=MOL[m]+(y!==now.getFullYear()?' '+y:'');
+    let c=hd;for(let i=0;i<(m1.getDay()+6)%7;i++)c+='<span></span>';for(let d=1;d<=new Date(y,m+1,0).getDate();d++)c+=cell(new Date(y,m,d));body=`<div class="g">${c}</div>`;
+  }
+  return `<section class="cl0"><div class="t"><h2>${head}<span>${W.length} séance${W.length>1?'s':''}</span></h2><div><button data-a="calo" data-d="-1" aria-label="Précédent">${ic('chevl')}</button><button data-a="calo" data-d="1" aria-label="Suivant" ${calO>=0?'disabled':''}>${ic('chev')}</button></div></div>
+  <div class="sg">${[['a','Année'],['m','Mois'],['s','Semaine']].map(([k,l])=>`<button data-a="calv" data-k="${k}" aria-pressed="${V===k}">${l}</button>`).join('')}</div><div class="bd">${body}</div></section>`;
+}
 function vHome(){
   const{list:L}=S(),now=new Date(),mon=monday(now),nx=nextR(),hr=now.getHours();
   const hi=hr>=5&&hr<18?'Bonjour':'Bonsoir',nm=META.name??'Loann';
@@ -1861,21 +1857,16 @@ function vHome(){
       return card(k,r.name,r.x,`${r.x.length} exercice${r.x.length>1?'s':''}, ${estTxt(r).replace('≈ ','')}${j===0&&rp?`, reprise à −${pctTxt(rp.pct)}`:''}`,`<button class="go0 ${j?'':'p'}" data-a="start" data-r="${esc(r.id)}">Commencer</button>`)});
   }else{key='none';cards=[card('Aucune séance enregistrée',"Prêt à t'entraîner ?",[],'Lance une séance libre, ou crée la tienne dans Séances','<button class="go0 p" data-a="start" data-r="">Séance libre</button>')]}
   if(key!==railN){railN=key;railI=0}
-  const y=now.getFullYear(),mo=now.getMonth(),m1=new Date(y,mo,1),dim=new Date(y,mo+1,0).getDate(),off=(m1.getDay()+6)%7,by={};
-  const MS=inRange(L,m1,new Date(y,mo+1,1));for(const s of MS)by[s.s.slice(0,10)]=s;
-  let c='';for(let i=0;i<off;i++)c+='<span></span>';
-  for(let d=1;d<=dim;d++){const s=by[dk(new Date(y,mo,d))],cl=(s?'on ':'')+(d===now.getDate()?'td':d>now.getDate()?'fu':'');c+=s?`<button class="${cl}" data-a="sess" data-id="${esc(s.id)}" aria-label="${d}, séance ${esc(niceT(s.t))}"><b>${d}</b></button>`:`<span class="${cl}"><b>${d}</b></span>`}
-  const pl=(n,w)=>`${n>1?w+'s':w}`,mt=MOL[mo];
   const T=tot(dayOf(dk(now)).e),NGo=NG(),bar=(v,g,n)=>`<span class="l">${[...Array(n)].map((_,i)=>`<i class="${v>0&&i<Math.max(1,Math.round(v/g*n))?'on':''}"></i>`).join('')}</span>`;
   const nut=`<section class="nt0"><div class="t"><h2>Nutrition</h2><div><button class="s" data-a="nscan0" aria-label="Scanner un code-barres">${ic('scan')}</button><button data-a="nadd0"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button></div></div><button class="c" data-a="go" data-t="nutrition"><span class="q"><b>${fn(T.kcal)}</b><span>sur ${fn(NGo.kcal)} kcal</span></span>${bar(T.kcal,NGo.kcal,40)}<span class="m3">${[['Protéines','p'],['Glucides','c'],['Lipides','f']].map(([l,x])=>`<span><b>${fn(T[x])}</b><small> / ${fn(NGo[x])} g</small><em>${l}</em>${bar(T[x],NGo[x],12)}</span>`).join('')}</span></button></section>`;
   const wel=!ONCL&&!L.length?`<section class="card"><span class="lb">Bienvenue</span><h2 style="margin-top:8px">Récupère tes séances</h2><p class="note" style="margin-top:8px">Dans l'appli Claude : Réglages › Exporter. Puis ici, importe le fichier : historique, séances, nutrition, poids et réglages arrivent d'un coup.</p><button class="btn" data-a="bkimp" style="margin-top:16px">Importer une sauvegarde</button></section>`:'';
-  return `<header class="hd0"><div><h1>${hi}${nm?' '+esc(nm):''}</h1><p>${DL[now.getDay()]} ${now.getDate()} ${mt.toLowerCase()}</p></div><button data-a="settings" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></button></header>${wel}
-  <section class="wk0"><div><b>${W[7]}</b>${pl(W[7],'séance')} cette semaine</div><div role="img" aria-label="Séances par semaine, 8 dernières semaines : ${W.join(', ')}"><div class="w8">${W.map(n=>`<span>${[...Array(7)].map((_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>`).join('')}</div>8 dernières semaines</div></section>
+  return `<header class="hd0"><div><h1>${hi}${nm?' '+esc(nm):''}</h1><p>${DL[now.getDay()]} ${now.getDate()} ${MOL[now.getMonth()].toLowerCase()}</p></div><button data-a="settings" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></button></header>${wel}
+  <section class="wk0"><div><b>${W[7]}</b>séance${W[7]>1?'s':''} cette semaine</div><div role="img" aria-label="Séances par semaine, 8 dernières semaines : ${W.join(', ')}"><div class="w8">${W.map(n=>`<span>${[...Array(7)].map((_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>`).join('')}</div>8 dernières semaines</div></section>
   <div class="rail" style="--k:480px">${cards.join('')}</div>
   ${cards.length>1?`<div class="dt0">${cards.map((_,i)=>`<button data-a="railgo" data-i="${i}" aria-label="Séance ${i+1} sur ${cards.length}" ${i===railI?'aria-current="true"':''}><i></i></button>`).join('')}</div>`:''}
   ${nut}
   ${wHome()}
-  <section class="cl0"><div class="t"><h2>${mt[0].toUpperCase()+mt.slice(1)}</h2><span>${MS.length} ${pl(MS.length,'séance')}</span></div><div class="g">${c}</div></section>`;
+  ${calHome()}`;
 }
 
 /* ---------- séances ---------- */
@@ -2229,7 +2220,8 @@ document.addEventListener('click',ev=>{
     case'bkexp':exportBackup();break;
     case'bkimp':$('#fbk').value='';$('#fbk').click();break;
     case'impok':applyImport();break;
-    case'calv':calV=b.dataset.k;calO=0;render();break;
+    case'calv':META.calV=b.dataset.k;calO=0;saveMeta();render();break;
+    case'calmo':META.calV='m';calO=(+b.dataset.y-new Date().getFullYear())*12+(+b.dataset.m)-new Date().getMonth();saveMeta();render();break;
     case'calo':calO=Math.min(0,calO+(+b.dataset.d));render();break;
     case'recap':openRecap(b.dataset.id,false);break;
     case'rcshare':recapShare();break;
