@@ -1,4 +1,4 @@
-const V='suivi-v23',SHELL=['./','index.html','library.json','t2.jpg','h/pecs-bras.webp','h/pecs-triceps.webp','h/jambes.webp','h/dos.webp','h/legs.webp','h/pecs.webp','h/epaules.webp','h/bras.webp','h/full.webp','zxing.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='suivi-v24',SHELL=['./','index.html','library.json','t2.jpg','h/pecs-bras.webp','h/pecs-triceps.webp','h/jambes.webp','h/dos.webp','h/legs.webp','h/pecs.webp','h/epaules.webp','h/bras.webp','h/full.webp','zxing.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
