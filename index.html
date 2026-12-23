@@ -2363,5 +2363,5 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(ROUT
 })();
 }
 </script>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker'in navigator){const W=navigator.serviceWorker,had=!!W.controller;let nw=false;const free=()=>!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''),re=()=>{if(nw&&free()){nw=false;location.reload()}};W.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){re();r.update().catch(()=>{})}})}).catch(()=>{});W.addEventListener('controllerchange',()=>{if(!had)return;nw=true;if(performance.now()<8000)re()})}</script>
 </body></html>
