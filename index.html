@@ -40,6 +40,17 @@ input,textarea{font:16px var(--mono);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
+<style>
+.sheet:has(.bb0){height:94vh;height:94dvh;max-height:none;overflow:hidden;padding-bottom:0}.bb0{display:flex;flex-direction:column;height:calc(100% - 17px)}.bb0>*{flex:none}
+.bbs{display:flex;align-items:center;gap:11px;height:54px;border-radius:27px;background:#232326;padding:0 8px 0 18px;margin-top:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:var(--mu)}.bbs:focus-within{box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.7)}.bbs svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bbs input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;padding:0;font:500 16px var(--sans);letter-spacing:-.01em;color:#fff}.bbs input::placeholder{color:var(--mu);font-weight:400}.bbs button{flex:none;width:40px;height:40px;display:grid;place-items:center}.bbs button[hidden]{display:none}.bbs button svg{width:18px;height:18px}
+.bbz{opacity:.35}.bbf{position:relative;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}.bbf::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;background:linear-gradient(rgba(22,22,24,0),#161618);pointer-events:none}.sheet .bbf .chips{margin-top:0;padding-top:4px;padding-bottom:4px;touch-action:pan-x;overscroll-behavior-x:contain}.sheet .bbf .bbs{margin-top:8px;height:56px;border-radius:28px}
+.bbk .sheet:has(.bb0){height:calc(100% - 6px)}.bbk .bbf{padding-bottom:10px}
+.bb0 .bbl{flex:1;min-height:0;margin-top:6px}.bbl::-webkit-scrollbar{display:none}.bbl{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:28px}
+.bbh{display:flex;justify-content:space-between;align-items:baseline;padding:8px 2px 4px}.bbr+.bbh{padding-top:26px}.bbh b{font-size:17px;font-weight:500;letter-spacing:-.025em}.bbh span{font-size:14px;color:var(--mu)}
+.bbr{display:flex;align-items:center;gap:12px}.bbr+.bbr{border-top:1px solid rgba(255,255,255,.08)}.bbr .ftl{width:54px;height:54px;border-radius:17px}.bbt{flex:1;min-width:0;min-height:76px;padding:10px 0;text-align:left;font:500 16px/20px var(--sans);letter-spacing:-.015em;color:#fff;overflow-wrap:break-word}.bbt small{display:block;font:400 14px/18px var(--sans);letter-spacing:0;color:var(--mu);margin-top:1px}.bbt em{font-style:normal;color:#e4e4e7;font-variant-numeric:tabular-nums}.bbt:active{opacity:.6}
+.bbo{font-size:14px;line-height:20px;color:var(--mu);padding:12px 2px 6px}.bbc{width:100%;margin-top:18px}
+.bbw0{display:flex;flex-wrap:wrap;gap:8px}.bbw0 button{min-height:44px;border-radius:22px;padding:0 16px;background:#232326;font:500 15px var(--sans);letter-spacing:-.01em;color:#c9c9ce;transition:background .2s,color .2s}.bbw0 [aria-pressed=true]{background:#fff;color:#0b0b0c}
+</style>
 </head><body>
 
 <style>
@@ -2405,39 +2416,71 @@ function openSettings(keep){
 
 /* ---------- feuilles ---------- */
 function sheet(html,mount,keep){const sh=$('#sheet'),y=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;$('#shb').hidden=false;sh.scrollTop=keep?y:0;for(const c of sh.querySelectorAll('.chips')){const p=c.querySelector('[aria-pressed=true]');if(p)c.scrollLeft=Math.max(0,p.offsetLeft-(c.clientWidth-p.offsetWidth)/2)}if(mount)mount()}
-function closeSheet(){$('#shb').hidden=true;$('#sheet').innerHTML='';anim++;pickFn=null;pickCtx=null;if(NAB){try{NAB.abort()}catch(e){}NAB=null}}
+function closeSheet(){$('#shb').hidden=true;bbKb();$('#sheet').innerHTML='';anim++;pickFn=null;pickCtx=null;if(NAB){try{NAB.abort()}catch(e){}NAB=null}}
 $('#shb').addEventListener('click',e=>{if(e.target.id==='shb')closeSheet()});
 let cfFn=null,pickFn=null;
 function confirmS(title,text,ok,f){sheet(`<h2>${title}</h2><p class="note" style="margin-top:8px">${text}</p><div class="acts"><button class="btn" data-a="cfok">${ok}</button><button class="btn2" data-a="close">Annuler</button></div>`);cfFn=f}
 let PF={q:'',m:'',e:'',lim:50},pickCtx=null,CR=null,anim=0;
 const MCH=['','pecs','dos','epaules','biceps','triceps','avbras','quads','ischios','fessiers','mollets','adducteurs','abdos','lombaires','trapezes','cardio','full'];
-const ECH=['','barre','halteres','poulie','machine','pdc','smith','kettlebell','elastique','disque','ez','medball'];
-function pick(title,cb,opts){pickFn=cb;pickCtx={title,opts:opts===true?{onlyW:1}:(opts||{})};PF={q:'',m:'',e:'',lim:50};drawPick()}
+const ECH=['','halteres','machine','poulie','barre','pdc','smith','elastique','kettlebell','ez','disque','medball'];
+const LGL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>',BKA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg>';
+const EPA=/\s*\((haltères?|machine|barre|barre ez|poulie|câble|smith|machine smith|élastique|kettlebell|disque|poids du corps)\)$/i,shN=n=>n.replace(EPA,'');
+let bbM=null;
+function pick(title,cb,opts){pickFn=cb;pickCtx={title,opts:opts===true?{onlyW:1}:(opts||{})};PF={q:'',m:pickCtx.opts.m||'',e:'',lim:50,y:0};drawPick()}
+/* meilleure série de chaque exercice, calculée une seule fois à l'ouverture */
+function bbRec(){const M={};for(const s of S().list)for(const e of s.x)for(const t of e.s){if(!t.r)continue;const v=t.w>0?1e4+e1(t.w,t.r):t.r;if(!M[e.n]||v>M[e.n].v)M[e.n]={v,t}}return M}
+function bbK(m,e,q0){const{opts}=pickCtx,W=norm((q0||'').trim()).split(/\s+/).filter(Boolean);
+  return known().filter(x=>{if(opts.onlyW&&x.cardio)return false;const d=meta(x.n);if(m&&d.m!==m||e&&d.q!==e)return false;if(!W.length)return true;const h=norm([x.n,MUS[d.m]||'',EQ[d.q]||''].join(' '));return W.every(w=>h.includes(w))})}
 function drawPick(){
-  const{title,opts}=pickCtx,n=known().filter(e=>!opts.onlyW||!e.cardio).length;
-  sheet(`<div class="sth"><h2>${title}</h2><button class="rb2" data-a="close" aria-label="Fermer">${PX}</button></div><input class="tx" id="pq" value="${esc(PF.q)}" placeholder="Rechercher parmi ${n} exercices" autocomplete="off" enterkeyhint="search">
-  <div class="chips" data-g="m">${MCH.filter(m=>!opts.onlyW||m!=='cardio').map(m=>`<button data-a="pf" data-g="m" data-k="${m}" aria-pressed="${PF.m===m}">${m?MUS[m]:'Tous les muscles'}</button>`).join('')}</div>
-  <div class="chips" data-g="e" style="margin-top:2px">${ECH.map(q=>`<button data-a="pf" data-g="e" data-k="${q}" aria-pressed="${PF.e===q}">${q?EQ[q]:'Tout équipement'}</button>`).join('')}</div>
-  <div id="pl"></div>`,()=>{const inp=$('#pq');inp.addEventListener('input',()=>{PF.q=inp.value;PF.lim=50;drawList()});drawList()});
+  const{title,opts}=pickCtx;bbM=bbRec();
+  sheet(`<div class="bb0"><div class="sth"><div><h2>${title}</h2><p id="bbn"></p></div><button class="rb2" data-a="close" aria-label="Fermer">${PX}</button></div>
+  <div class="bbl" id="pl"></div>
+  <div class="bbf"><div class="chips" id="bbm" role="group" aria-label="Muscle">${MCH.filter(m=>!opts.onlyW||m!=='cardio').map(m=>`<button data-a="pf" data-g="m" data-k="${m}" aria-pressed="${PF.m===m}">${m?MUS[m]:'Tous'}</button>`).join('')}</div>
+  <div class="chips" id="bbe" role="group" aria-label="Équipement">${ECH.map(q=>`<button data-a="pf" data-g="e" data-k="${q}" aria-pressed="${PF.e===q}">${q?EQ[q]:'Tout'}</button>`).join('')}</div>
+  <label class="bbs">${LGL}<input id="pq" value="${esc(PF.q)}" placeholder="Rechercher" aria-label="Rechercher un exercice" autocomplete="off" autocorrect="off" enterkeyhint="search"><button data-a="bbx" id="bbx" aria-label="Effacer la recherche" ${PF.q?'':'hidden'}>${PX}</button></label></div></div>`,()=>{
+    const inp=$('#pq'),L=$('#pl'),y=PF.y||0;
+    inp.addEventListener('input',()=>{PF.q=inp.value;PF.lim=50;$('#bbx').hidden=!PF.q;drawList();L.scrollTop=0});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
+    L.addEventListener('scroll',()=>{PF.y=L.scrollTop;if(L.dataset.more&&L.scrollTop+L.clientHeight>L.scrollHeight-500){PF.lim+=50;drawList()}},{passive:true});
+    L.addEventListener('touchmove',()=>{if(document.activeElement===inp)inp.blur()},{passive:true});
+    drawList();L.scrollTop=y;bbKb()});
+}
+/* clavier ouvert : la feuille se cale juste au-dessus, la recherche reste visible */
+function bbKb(){const v=window.visualViewport,h=$('#shb'),on=!h.hidden&&!!$('.bb0')&&v&&innerHeight-v.height>120;
+  h.style.top=on?v.offsetTop+'px':'';h.style.bottom=on?'auto':'';h.style.height=on?v.height+'px':'';h.classList.toggle('bbk',!!on)}
+if(window.visualViewport){visualViewport.addEventListener('resize',bbKb);visualViewport.addEventListener('scroll',bbKb)}
+const RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bbSet(g,k){
+  PF[g]=k;PF.lim=50;
+  if(PF.m&&PF.e&&!bbK(PF.m,PF.e).length){if(g==='m')PF.e='';else PF.m=''}
+  for(const x of $('#sheet').querySelectorAll('[data-a=pf]'))x.setAttribute('aria-pressed',PF[x.dataset.g]===x.dataset.k);
+  drawList();const L=$('#pl');L.scrollTop=0;PF.y=0;
+  for(const c of[$('#bbm'),$('#bbe')]){const p=c.querySelector('[aria-pressed=true]');if(p&&(c.id==='bbm')===(g==='m')||p&&!p.dataset.k)c.scrollTo({left:p.offsetLeft-(c.clientWidth-p.offsetWidth)/2,behavior:RMO()?'auto':'smooth'})}
+  if(!RMO())L.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
 }
 function drawList(){
-  const{opts}=pickCtx,q=norm(PF.q.trim()),all=known();
-  const K=all.filter(e=>{if(opts.onlyW&&e.cardio)return false;const d=meta(e.n);return(!PF.m||d.m===PF.m)&&(!PF.e||d.q===PF.e)&&(!q||norm(e.n).includes(q)||norm(MUS[d.m]||'').includes(q)||norm(EQ[d.q]||'').includes(q))});
-  const mine=K.filter(e=>e.c>0),rest=K.filter(e=>!e.c);
-  const row=e=>{const d=meta(e.n);return`<div class="prw"><button class="ftl" data-a="exinfo" data-n="${esc(e.n)}" aria-label="Voir l'exercice">${thm(e.n,d)}</button><button class="pn" data-a="${opts.browse?'exinfo':'pk'}" data-n="${esc(e.n)}"><span>${esc(e.n)}</span><small>${MUS[d.m]||''} · ${EQ[d.q]||''}</small></button>${e.c?`<span class="cnt">${e.c}×</span>`:''}</div>`};
-  let lim=PF.lim;const sec=(t,arr)=>{if(!arr.length||lim<=0)return'';const part=arr.slice(0,lim);lim-=part.length;return`<div class="pgh"><span class="lb">${t}</span><span class="lb">${arr.length}</span></div>`+part.map(row).join('')};
-  let s=sec('Tes exercices',mine)+sec('Bibliothèque',rest);
-  if(K.length>PF.lim)s+=`<button class="more" data-a="pmore">Afficher plus · ${K.length-PF.lim} restants</button>`;
-  if(q&&!opts.onlyW&&!opts.browse&&!all.some(e=>norm(e.n)===q))s+=`<button class="btn2" data-a="pkn" style="width:100%;margin-top:14px">+ Créer « ${esc(PF.q.trim())} »</button>`;
-  if(!K.length)s+=`<p class="note" style="padding:16px 2px">Aucun exercice ne correspond.</p>`;
-  $('#pl').innerHTML=s;
+  const{opts}=pickCtx,q=norm(PF.q.trim()),L=$('#pl');let K=bbK(PF.m,PF.e,PF.q),out=0;
+  const lab=[PF.m&&MUS[PF.m],PF.e&&EQ[PF.e]].filter(Boolean).join(', ');
+  if(!K.length&&q&&lab){K=bbK('','',PF.q);out=K.length}
+  const row=e=>{const d=meta(e.n),r=bbM[e.n]&&bbM[e.n].t,x=r?(r.w>0?`${fn(r.w,2)} kg × ${r.r}`:`${r.r} rep${r.r>1?'s':''}`):'',nm=shN(e.n);
+    return`<div class="bbr"><button class="ftl" data-a="exinfo" data-n="${esc(e.n)}" aria-label="Voir ${esc(nm)}">${thm(e.n,d)}</button><button class="bbt" data-a="${opts.browse?'exinfo':'pk'}" data-n="${esc(e.n)}">${esc(nm)}<small>${EQ[d.q]||''}${x?`, <em>${x}</em>`:''}</small></button></div>`};
+  let lim=PF.lim;const sec=(t,A)=>{if(!A.length||lim<=0)return'';const P=A.slice(0,lim);lim-=P.length;return`<div class="bbh"><b>${t}</b><span>${A.length}</span></div>`+P.map(row).join('')};
+  const me=K.filter(e=>e.c>0),ot=K.filter(e=>!e.c);
+  let s=(out?`<p class="bbo">Rien dans ${esc(lab)}. Trouvé ailleurs :</p>`:'')+sec('Déjà faits',me)+sec(me.length?'À découvrir':'Exercices',ot);
+  if(!K.length)s=`<p class="bbo">Aucun exercice ne correspond.</p>`;
+  if(pickFn&&q&&!opts.onlyW&&!known().some(e=>norm(e.n)===q))s+=`<button class="btn2 bbc" data-a="pkn">Créer « ${esc(PF.q.trim())} »</button>`;
+  L.innerHTML=s;if(K.length>PF.lim)L.dataset.more=1;else delete L.dataset.more;
+  $('#bbn').textContent=K.length+(K.length>1?' exercices':' exercice');
+  /* grise ce qui serait vide avec l'autre filtre */
+  if(!q)for(const x of $('#sheet').querySelectorAll('[data-a=pf]')){const k=x.dataset.k;x.classList.toggle('bbz',!!k&&!bbK(x.dataset.g==='m'?k:PF.m,x.dataset.g==='e'?k:PF.e).length)}
 }
 function openCreate(n){CR={n,m:PF.m||'',q:PF.e||''};drawCreate()}
 function drawCreate(){
-  sheet(`<span class="lb">Nouvel exercice</span><input class="tx" id="crn" value="${esc(CR.n)}" autocomplete="off">
-  <p class="lb" style="margin-top:18px">Muscle</p><div class="chips">${MCH.slice(1).map(m=>`<button data-a="cr" data-g="m" data-k="${m}" aria-pressed="${CR.m===m}">${MUS[m]}</button>`).join('')}</div>
-  <p class="lb" style="margin-top:14px">Équipement</p><div class="chips">${ECH.slice(1).map(q=>`<button data-a="cr" data-g="q" data-k="${q}" aria-pressed="${CR.q===q}">${EQ[q]}</button>`).join('')}</div>
-  <div class="acts"><button class="btn" data-a="crok">Créer et ajouter</button><button class="btn2" data-a="pback">Retour</button></div>`,()=>{$('#crn').addEventListener('input',e=>{CR.n=e.target.value})});
+  sheet(`<div class="sth"><div><h2>Nouvel exercice</h2></div><button class="rb2" data-a="pback" aria-label="Retour à la liste">${BKA}</button></div>
+  <label class="bbs"><input id="crn" value="${esc(CR.n)}" placeholder="Nom de l'exercice" aria-label="Nom de l'exercice" autocomplete="off" enterkeyhint="done"></label>
+  <p class="mnl">Muscle</p><div class="bbw0">${MCH.slice(1).map(m=>`<button data-a="cr" data-g="m" data-k="${m}" aria-pressed="${CR.m===m}">${MUS[m]}</button>`).join('')}</div>
+  <p class="mnl">Équipement</p><div class="bbw0">${ECH.slice(1).map(q=>`<button data-a="cr" data-g="q" data-k="${q}" aria-pressed="${CR.q===q}">${EQ[q]}</button>`).join('')}</div>
+  <button class="btn bbc" data-a="crok">Créer et ajouter</button>`,()=>{const i=$('#crn');i.addEventListener('input',e=>{CR.n=e.target.value});i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()})});
 }
 function bestOf(n){let b=null,bv=0,bs=null;for(const s of S().list){const e=s.x.find(x=>x.n===n);if(!e)continue;for(const t of e.s){const v=e1(t.w,t.r);if(v>bv){bv=v;b=t;bs=s}}}return b?{t:b,s:bs}:null}
 function exInfo(n,fromPick){
@@ -2610,8 +2653,8 @@ document.addEventListener('click',ev=>{
     case'pickstat':pick('Choisir un exercice',n=>{stEx=n;render()},{onlyW:1});break;
     case'pk':{const f=pickFn,n=b.dataset.n;closeSheet();f&&f(n,meta(n).m==='cardio'?'c':null);break}
     case'pkn':openCreate(PF.q.trim());break;
-    case'pf':{PF[b.dataset.g]=b.dataset.k;PF.lim=50;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);drawList();break}
-    case'pmore':PF.lim+=50;drawList();break;
+    case'pf':bbSet(b.dataset.g,b.dataset.k);break;
+    case'bbx':{const i=$('#pq');PF.q=i.value='';PF.lim=50;b.hidden=true;drawList();$('#pl').scrollTop=0;i.focus();break}
     case'pback':anim++;drawPick();break;
     case'cr':CR[b.dataset.g]=b.dataset.k;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);break;
     case'crok':{const n=(CR.n||'').trim();if(!n){toast('Donne un nom à l\'exercice');break}if(!CR.m){toast('Choisis un muscle');break}const q=CR.q||'pdc',sim=Object.values(LIB).find(x=>x.m===CR.m&&x.q===q)||Object.values(LIB).find(x=>x.m===CR.m);META.cx=Object.assign({},META.cx,{[n]:{m:CR.m,q,p:sim?sim.p:'generic'}});saveMeta();inval();const f=pickFn;closeSheet();f&&f(n,CR.m==='cardio'?'c':null);break}
@@ -2625,7 +2668,7 @@ document.addEventListener('click',ev=>{
     case'exu':case'exd':{const k=a==='exu'?i-1:i+1;[D.x[i],D.x[k]]=[D.x[k],D.x[i]];fI=k;rK=null;saveDraft();closeSheet();drawRun();break}
     case'exs':D.x[i].s.pop();saveDraft();closeSheet();reEx(i);break;
     case'exx':D.x.splice(i,1);saveDraft();closeSheet();drawRun();break;
-    case'exr':pick('Remplacer par',(n,k)=>{D.x[i]=mkEx(n,D.x[i].s.length,k);saveDraft();drawRun()});break;
+    case'exr':pick('Remplacer par',(n,k)=>{D.x[i]=mkEx(n,D.x[i].s.length,k);saveDraft();drawRun()},{m:meta(D.x[i].n).m});break;
     case'addex':pick('Ajouter un exercice',(n,k)=>{D.x.push(mkEx(n,null,k));fI=D.x.length-1;saveDraft();drawRun();setTimeout(()=>{const el=$(`#rb .ex[data-i="${D.x.length-1}"]`);el&&el.scrollIntoView({behavior:'smooth',block:'center'})},50)});break;
     case'rsel':{if(!rest)break;const v=+b.dataset.v;rest.tot=v;rest.end=rest.st+v*1000;rest.done=false;rest.last='';if(rest.n){META.rx=Object.assign({},META.rx,{[rest.n]:v});saveMeta();const i2=D&&D.x.findIndex(x=>x.n===rest.n);if(i2>=0&&!GM1)reEx(i2)}if(GM1)drawFocus();else restBar();tick();break}
     case'rst':{if(!rest)break;const d=+b.dataset.d;if(!d||rest.done){rest=null;$('#rest').hidden=true;if(GM1)drawFocus();break}rest.end+=d*1000;rest.tot=Math.max(1,rest.tot+d);tick();break}
