@@ -71,6 +71,11 @@ input,textarea{font:16px var(--mono);color:var(--ink)}
 .alb{display:flex;gap:8px;margin-top:14px}.alb button{flex:1;height:54px;border-radius:27px;background:#262629;color:#fff;font:500 15px var(--sans);letter-spacing:-.01em;transition:transform .22s var(--ez)}.alb button:active{transform:scale(.97)}
 @media(max-width:350px){.al0 .ftl{width:50px;height:50px;border-radius:16px}.aln{gap:11px}.alp{padding:0 13px;font-size:14px}.aln span:not(.ftl){font-size:15px}}
 </style>
+<style>
+.dbg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.dbg button{position:relative;display:flex;flex-direction:column;align-items:flex-start;height:154px;border-radius:30px;padding:14px 16px 15px;background:#0d0d0e;color:#fff;text-align:left;transition:transform .22s var(--ez)}.dbg button:active{transform:scale(.97)}.dbg i{width:44px;height:44px;border-radius:50%;background:#262629;display:grid;place-items:center}.dbg svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.dbg b{margin-top:auto;font-size:17px;line-height:21px;font-weight:500;letter-spacing:-.025em}.dbg small{font-size:14px;line-height:18px;color:var(--mu);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dbg button[aria-pressed=true]{background:var(--sil);color:#0b0b0c}.dbg [aria-pressed=true]::before{display:none}.dbg [aria-pressed=true] i{background:#0b0b0c;color:#fff}.dbg [aria-pressed=true] small{color:#3f4045}
+.dbh{display:flex;justify-content:space-between;font-size:14px;line-height:18px;color:var(--mu);margin:20px 4px 10px}.dbl{display:grid;gap:6px}.dbl i{font-style:normal;text-align:center;border-radius:21px;background:#262629;padding:11px 4px;font-size:16px;line-height:20px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}#dbp p,.dbn{font-size:15px;line-height:20px;color:#c9c9ce;margin:12px 4px 0}#dbp{min-height:112px}.db0 .btn,.dbx{width:100%;margin-top:18px}.db0 .dbx{margin-top:8px}.dbh span{white-space:nowrap}@media(max-width:350px){.dbl i{font-size:14px;letter-spacing:-.04em}.dbg button{height:146px}.dbg b{font-size:16px;line-height:19px}}
+</style>
 </head><body>
 
 <style>
@@ -1425,6 +1430,7 @@ function tlRun(){clearTimeout(TLX.tm);if(!TLX.play)return;const id=anim;TLX.tm=s
 const ISO=new Set(['lat_raise','lat_raise_s','front_raise','y_raise','rear_fly','pull_apart','face_pull','ext_rot','curl','curl_inc','preacher','curl_conc','curl_bayes','curl_high','spider','pushdown','overhead','overhead_s','skull','kickback','wrist','fly_flat','fly_inc','fly_dec','cfly','cfly_hi','cfly_lo','pec_deck','rev_deck','leg_ext','leg_curl_s','leg_curl_l','leg_curl_st','calf','calf_seat','calf_press','abduct_s','adduct_s','abduct_st','glute_kick','shrug','sapd']);
 const STEP={halteres:2,barre:2.5,ez:2.5,smith:2.5,poulie:2.5,machine:5,kettlebell:4,disque:2.5,elastique:0,pdc:0,medball:1};
 function progTarget(e,p){
+  const pl=!(D&&D.dl)&&e.k!=='c'&&planOf(e.n);if(pl&&!pl.alt)return{w:pl.w,r:pl.r,up:0,pl:1,why:pl.t.toLowerCase()};
   if(META.po===false||!p||e.k==='c'||isC(p))return null;
   const ws=p.s.filter(t=>t.r!=null);if(!ws.length)return null;
   const md=meta(e.n),top=Math.max(0,...ws.map(t=>t.w||0));
@@ -1689,32 +1695,54 @@ function checkPR(e,t){
 }
 
 /* ---------- stagnation ---------- */
+/* stagnation : sur les 4 derniers mois seulement. Progrès = plus fort, plus lourd à force égale, ou plus de reps à la charge la plus lourde */
 function stagInfo(n){
-  const L=S().list,v=[];for(const s of L){if(s.dl||s.rp)continue;const e=s.x.find(x=>x.n===n);if(!e||isC(e))continue;let b=0;const bw=e.s.every(t=>!(t.w>0));for(const t of e.s)b=Math.max(b,bw?(t.r||0):e1(t.w,t.r));if(b)v.push({b,s,e,bw})}
-  if(v.length<(META.stg||4)+1)return null;
-  let bi=0;for(let i=1;i<v.length;i++)if(v[i].b>v[bi].b+.01)bi=i;
-  const k=v.length-1-bi;if(k<(META.stg||4))return null;
-  const recent=v.slice(-3).map(x=>x.b),down=recent.every(x=>x<v[bi].b*.97);
-  return{k,best:v[bi],down,last:v[v.length-1]};
+  const L=S().list,v=[],from=Date.now()-120*864e5;for(const s of L){if(s.dl||s.rp||pd(s.s).getTime()<from)continue;const e=s.x.find(x=>x.n===n);if(!e||isC(e))continue;const T=e.s.filter(t=>t.r);if(!T.length)continue;const bw=T.every(t=>!(t.w>0)),top=Math.max(...T.map(t=>t.w||0));
+    v.push({b:Math.max(...T.map(t=>bw?t.r:asst(n)?t.r-(t.w||0):e1(t.w,t.r))),top,q:T.filter(t=>(t.w||0)===top).reduce((a,t)=>a+t.r,0),s,e,bw})}
+  const lim=META.stg||4;if(v.length<lim+1)return null;
+  const m=.005,up=(a,b)=>a.b>b.b+Math.abs(b.b)*m||a.b>=b.b-Math.abs(b.b)*m&&(a.top>b.top||a.top===b.top&&a.q>b.q);
+  let bi=0;for(let i=1;i<v.length;i++)if(up(v[i],v[bi]))bi=i;
+  const k=v.length-1-bi;if(k<lim)return null;
+  return{k,best:v[bi],down:!asst(n)&&v.slice(-3).every(x=>x.b<v[bi].b*.95),last:v[v.length-1],v};
 }
-function stagTips(n){
-  const st=stagInfo(n),md=meta(n),b=bestOf(n),F=fatigue(),G=NG(),tips=[];if(!st)return[];
-  const w=b&&b.t.w>0?b.t.w:null,stp=STEP[md.q]??2.5;
-  if(w)tips.push(['Décharge',`Une séance à ${fn(Math.max(0,Math.round((w*.9)/(stp||1))*(stp||1)),2)} kg (−10 %) avec les mêmes reps, puis repars de ton record la séance suivante.`]);
-  tips.push(['Change la fourchette',ISO.has(md.p)?'Passe à 12–15 reps avec une charge un peu plus légère pendant 3 séances, puis reviens.':'Passe à 6–8 reps avec une charge plus lourde pendant 3 séances, puis reviens à 8–12.']);
-  const alt=Object.entries(LIB).find(([k,x])=>k!==n&&x.m===md.m&&x.p===md.p&&x.q!==md.q)||Object.entries(LIB).find(([k,x])=>k!==n&&x.m===md.m&&x.p!==md.p);
-  if(alt)tips.push(['Variante',`Remplace-le par « ${alt[0]} » pendant 2 à 3 semaines pour relancer la progression.`]);
-  tips.push(['Plus de stimulus','Ajoute une série, ou ralentis la descente sur 3 secondes en gardant la charge.']);
-  if((F[md.m]||0)>.5)tips.unshift(['Récupération',`Ton ${(MUS[md.m]||'muscle').toLowerCase()} est encore sollicité : laisse au moins 48 h avant de le retravailler lourd.`]);
-  let nd=0,P=0;for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()-i);const t=tot(dayOf(dk(x)).e);if(t.kcal>0){nd++;P+=t.p}}
-  if(nd>=3&&P/nd<G.p*.85)tips.push(['Protéines',`Tu tournes à ${fn(P/nd)} g par jour pour un objectif de ${G.p} g : c'est souvent ce qui freine.`]);
-  return tips.slice(0,4);
-}
-function openStag(n){const st=stagInfo(n);if(!st)return;const T=stagTips(n);
-  sheet(`<span class="lb">À débloquer</span><h2 style="margin-top:10px">${esc(n)}</h2>
-  <p class="note" style="margin-top:8px">${st.k} séances sans battre ton record (${esc(setTxt(st.best.bw?st.best.e.s.reduce((a,t)=>(t.r||0)>(a.r||0)?t:a,st.best.e.s[0]):bestSet(st.best.e)||st.best.e.s[0]))}, le ${fdate(pd(st.best.s.s))})${st.down?', et les dernières sont un peu en dessous':''}. Voici quoi tenter :</p>
-  <div class="tips">${T.map(([t,d],i)=>`<div><b>${dm(i+1,16,'a')}</b><span><strong>${t}</strong>${esc(d)}</span></div>`).join('')}</div>
-  <div class="acts"><button class="btn2" data-a="close">Fermer</button></div>`)}
+const DBI={up:'M12 19V5M6 11l6-6 6 6',plus:'M12 5v14M5 12h14',low:'M12 5v14M6 13l6 6 6-6',alt:'M7 8h12l-3.500-3.500M17 16H5l3.500 3.500',slow:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'};
+/* quatre pistes chiffrées, à partir de la dernière séance */
+function stagOpt(n){
+  const st=stagInfo(n);if(!st)return[];const md=meta(n),iso=ISO.has(md.p),stp=STEP[md.q]||2.5,T=st.last.e.s.filter(t=>t.r),O=[],dt=x=>{const d=pd(x);return`${d.getDate()} ${MO[d.getMonth()]}`};
+  if(st.last.bw||asst(n)){const w=st.last.bw?0:T[0].w,N=Math.max(3,T.length),mx=Math.max(...T.map(t=>t.r)),mn=Math.min(...T.map(t=>t.r));
+    O.push({k:'plus',t:'Une série en plus',w,r:mn,n:N+1,left:3,y:'Tu gardes tes reps, avec une série de plus.'},{k:'slow',t:'Descente lente',w,r:Math.max(3,mx-2),n:N,left:3,y:'Descends en 3 secondes à chaque rep.'},{k:'low',t:'Séance légère',w,r:Math.max(3,Math.round(mx*.7)),n:N,left:1,y:'Une seule séance, pour récupérer.'})}
+  else{const b=T.reduce((a,t)=>e1(t.w,t.r)>e1(a.w,a.r)+.01?t:a),w=b.w,E=e1(w,b.r),near=T.filter(t=>t.w>=w*.9),N=Math.min(5,Math.max(3,near.length)),at=T.filter(t=>t.w===w),mn=Math.min(...at.map(t=>t.r));
+    const used=[...new Set(st.v.flatMap(x=>x.e.s.filter(t=>t.r).map(t=>t.w||0)))].filter(x=>x>w).sort((a,b)=>a-b),W=used.length&&used[0]<=w*1.12?used[0]:r1((Math.floor(w/stp+.01)+1)*stp),rr=Math.max(5,Math.min(iso?12:8,Math.floor((E/W-1)*30+.01)));
+    let seen=null;for(const x of st.v)for(const t of x.e.s)if(t.r>=rr-2&&t.w>=W)seen={t,s:x.s};
+    let lw=r1(Math.round(w*.9/stp)*stp);if(lw>=w)lw=r1(w-stp);
+    O.push({k:'up',t:'Plus lourd',w:W,r:rr,n:N,left:3,y:seen?`Tu as déjà fait ${fn(seen.t.w,2)} kg × ${seen.t.r} le ${dt(seen.s.s).replace(/\.$/,'')}.`:`Moins de reps, avec ${fn(W-w,2)} kg de plus.`},{k:'plus',t:'Une série en plus',w,r:mn,n:N+1,left:3,y:'Tu gardes ton poids, avec une série de plus.'});
+    if(lw>0)O.push({k:'low',t:'Séance légère',w:lw,r:b.r,n:N,left:1,y:'Une seule séance, pour récupérer.'})}
+  const a=altList(n,new Set([n,...R.filter(r=>r.x.some(e=>e.n===n)).flatMap(r=>r.x.map(e=>e.n))]))[0];if(a){const c=(S().ex[a.n]||{}).c;O.push({k:'alt',t:'Autre exercice',alt:a.n,n:Math.max(3,Math.min(5,T.length)),left:3,y:c?`Même muscle. Tu l'as déjà fait ${c} fois.`:'Même muscle. Nouveau pour toi.'})}
+  return O}
+const stT=o=>o.alt?shN(o.alt)+(EQ[meta(o.alt).q]?', '+EQ[meta(o.alt).q].toLowerCase():''):`${o.w>0?fn(o.w,2)+' kg, ':''}${o.n} × ${o.r}`;
+function stagTips(n){return stagOpt(n).map(o=>[o.k==='low'?'Décharge':o.t,`${o.t} : ${stT(o)}.`])}
+function lowProt(){const G=NG();let nd=0,P=0;for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()-i);const t=tot(dayOf(dk(x)).e);if(t.kcal>0){nd++;P+=t.p}}return nd>=3&&P/nd<G.p*.85?`Tes protéines : ${fn(P/nd,0)} g par jour, pour ${G.p} g visés. Ça freine aussi.`:''}
+/* réglage choisi : gardé pour les prochaines séances où l'exercice revient */
+const planOf=n=>{const p=(META.plan||{})[n];return p&&p.left>0?p:null};
+const runIx=n=>D&&!$('#run').hidden?D.x.findIndex(e=>e.n===n):-1;
+let DBK=null;
+function openStag(n){const st=stagInfo(n),pl=planOf(n);if(!st&&!pl)return;const O=stagOpt(n),low=st&&st.down&&O.findIndex(o=>o.k==='low');DBK={n,O,i:pl&&O.findIndex(o=>o.k===pl.k)>=0?O.findIndex(o=>o.k===pl.k):low>0?low:0};
+  const pt=lowProt();
+  sheet(`<div class="db0"><div class="sth"><div><h2>${esc(shN(n))}</h2><p>${pl?`Réglage en cours, encore ${plS(pl.left,'séance')}`:`${st.k} séances sans battre ton record`}</p></div><button class="rb2" data-a="close" aria-label="Fermer">${PX}</button></div>
+  ${O.length?`<div class="dbg" role="group" aria-label="Piste">${O.map((o,k)=>`<button class="edg" data-a="dbs" data-k="${k}" aria-pressed="${k===DBK.i}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DBI[o.k]}"/></svg></i><b>${o.t}</b><small>${esc(stT(o))}</small></button>`).join('')}</div>
+  <div id="dbp"></div>${pt?`<p class="dbn">${pt}</p>`:''}<button class="btn" data-a="dbok">${runIx(n)>=0?'Régler cette séance':'Régler ma prochaine séance'}</button>`:''}${pl?'<button class="btn2 dbx" data-a="dbstop">Arrêter le réglage</button>':''}</div>`,O.length?()=>dbDraw():null)}
+function dbDraw(an){const o=DBK.O[DBK.i];let L=Array.from({length:o.n},()=>o.r?(o.w>0?`${fn(o.w,2)} × ${o.r}`:`${o.r} reps`):'');
+  if(o.alt){const l=lastFor(o.alt);L=l?l.e.s.slice(0,4).map(t=>t.w>0?`${fn(t.w,2)} × ${t.r}`:`${t.r} reps`):[]}
+  const p=$('#dbp');p.innerHTML=`<div class="dbh"><span>${o.alt?L.length?'Dernière fois':'Prochaine séance':'Prochaine séance'}</span><span>${o.left>1?`Pendant ${o.left} séances`:'1 séance'}</span></div>${L.length?`<div class="dbl" style="grid-template-columns:repeat(${L.length>4?3:L.length},minmax(0,1fr))">${L.map(x=>`<i>${x}</i>`).join('')}</div>`:''}<p>${esc(o.y)}</p>`;
+  if(an&&!matchMedia('(prefers-reduced-motion: reduce)').matches)p.animate([{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}
+function dbOk(){const{n,O,i}=DBK,o=O[i],old=(META.plan||{})[n],ix=runIx(n),keep=D?JSON.stringify(D.x):null,f0=fI;
+  META.plan=Object.assign({},META.plan,{[n]:Object.assign({k:o.k,t:o.t,n:o.n,left:o.left,at:Date.now()},o.alt?{alt:o.alt}:{w:o.w||0,r:o.r})});saveMeta();closeSheet();
+  if(ix>=0){const e=D.x[ix],dn=e.s.filter(t=>t.d);if(o.alt){const ne=mkEx(o.alt,Math.max(1,o.n-dn.length));if(dn.length){e.s=dn;D.x.splice(ix+1,0,ne);fI=ix+1}else D.x[ix]=ne}else e.s=[...dn,...Array.from({length:Math.max(1,o.n-dn.length)},mkSet)];saveDraft();rK=null;drawRun()}else render();
+  toast(ix>=0?'Séance réglée':'Prochaine séance réglée',()=>{const P=Object.assign({},META.plan);if(old)P[n]=old;else delete P[n];META.plan=P;saveMeta();if(ix>=0&&D&&keep){D.x=JSON.parse(keep);fI=f0;saveDraft();rK=null;drawRun()}else render()})}
+/* au départ d'une séance : nombre de séries et remplacement */
+function planStart(){if(!D||D.dl)return;D.x=D.x.map(e=>{const p=planOf(e.n);if(!p)return e;if(p.alt)return D.x.some(x=>x.n===p.alt)?e:mkEx(p.alt,p.n);return Object.assign(e,{s:Array.from({length:p.n},mkSet)})})}
+/* à l'enregistrement : une séance de moins à faire */
+function planDone(L){if(!META.plan)return;const P=Object.assign({},META.plan);let c=0;for(const n in P){if(!L.some(e=>e.n===(P[n].alt||n)))continue;c=1;P[n]=Object.assign({},P[n],{left:P[n].left-1});if(P[n].left<1)delete P[n]}if(c){META.plan=P;saveMeta()}}
 function stagCard(){
   if(dlActive())return'';
   const now=Date.now(),seen=new Set(),out=[];for(const s of [...S().list].reverse()){if(now-pd(s.s).getTime()>30*864e5)break;for(const e of s.x){if(seen.has(e.n))continue;seen.add(e.n);const st=stagInfo(e.n);if(st)out.push([e.n,st])}}
@@ -2340,12 +2368,12 @@ function start(rid){
   if(D){openRun();return}
   const r=R.find(x=>x.id===rid);
   D={id:'m'+Date.now().toString(36),rid:r?r.id:null,t:r?r.name:'Séance libre',s:fd(new Date()),st:Date.now(),x:r?r.x.map(e=>mkEx(e.n,dlActive()?dlSets(e.sets):e.sets,e.k)):[]};if(dlActive())D.dl=1;else{const rp=repInfo();if(rp)D.rp=rp}
-  saveDraft();openRun();
+  planStart();saveDraft();openRun();
 }
 function openRun(){const el=$('#run');el.hidden=false;el.innerHTML='';rK=null;if(D&&navigator.onLine!==false)setTimeout(()=>D&&D.x.forEach(e=>{const x=LIB[e.n];x&&x.i!=null&&fetch('m/'+x.i+'.mp4').catch(()=>{})}),1200);if(D){const k=D.x.findIndex(e=>e.s.some(t=>!t.d));fI=k>=0?k:0}document.body.style.overflow='hidden';drawRun();el.scrollTop=0;$('#go').hidden=true}
 function closeRun(){$('#run').hidden=true;$('#rest').hidden=true;rest=null;document.body.style.overflow='';render()}
 function prevOf(e){const l=lastFor(e.n,D.id);return l?l.e:null}
-function setTarget(e,j){const p=prevOf(e),q=p?(p.s[j]||p.s[p.s.length-1]):null,tg=progTarget(e,p);if(tg&&q&&q.r!=null){if(!tg.top)return{w:q.w,r:tg.r};if((q.w||0)===tg.top)return{w:tg.w,r:tg.r}}return q}
+function setTarget(e,j){const p=prevOf(e),q=p?(p.s[j]||p.s[p.s.length-1]):null,tg=progTarget(e,p);if(tg&&tg.pl)return{w:tg.w,r:tg.r};if(tg&&q&&q.r!=null){if(!tg.top)return{w:q.w,r:tg.r};if((q.w||0)===tg.top)return{w:tg.w,r:tg.r}}return q}
 const restOf=n=>(META.rx&&META.rx[n])||META.rest;
 function exHTML(e,i){
   const p=prevOf(e),c=e.k==='c',bw=p&&!c&&p.s.every(t=>!(t.w>0)),pv=j=>p?(p.s[j]||p.s[p.s.length-1]):null,tg=progTarget(e,p);
@@ -2413,7 +2441,7 @@ function finish(){
 }
 function save(){
   const f=$('#fnm');if(f&&f.value.trim())D.t=f.value.trim();
-  const s=buildSession(),n=newPRs(s).length;RCU=routineDiff();
+  const s=buildSession(),n=newPRs(s).length,hit=!D.dl&&s.x.some(e=>Object.entries(META.plan||{}).some(([k,p])=>e.n===(p.alt||k)));RCU=hit?null:routineDiff();if(hit)planDone(s.x);
   M.push(s);inval();if(s.rid){META.next=null;saveMeta()}saveSession(s);dropDraft();rest=null;openRecap(s.id,true);
   setTimeout(()=>{closeRun();if(!$('#bl0').hidden)document.body.style.overflow='hidden'},320);
 }
@@ -2582,6 +2610,9 @@ document.addEventListener('click',ev=>{
     case'fset':{const e=D.x[fI],t=e.s[+b.dataset.j];if(t&&t.d){t.d=false;saveDraft();drawFocus()}break}
     case'fst':{const inp=b.parentNode.querySelector('input'),f=b.dataset.f,md=meta(D.x[fI].n),st=f==='w'?(STEP[md.q]||1):f==='km'?.1:1,cur=num(inp.value)??num(inp.placeholder)??0,v=Math.max(0,r1(cur+st*(+b.dataset.d)));inp.value=String(v).replace('.',',');D.x[+inp.dataset.i].s[+inp.dataset.j][f]=inp.value;saveDraft();break}
     case'stag':openStag(b.dataset.n);break;
+    case'dbs':DBK.i=+b.dataset.k;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);dbDraw(1);break;
+    case'dbok':dbOk();break;
+    case'dbstop':{const P=Object.assign({},META.plan);delete P[DBK.n];META.plan=P;saveMeta();closeSheet();if($('#run').hidden)render();else{rK=null;drawRun()}toast('Réglage arrêté');break}
     case'stgs':META.stg=Math.max(3,Math.min(8,(META.stg||4)+(+b.dataset.d)));saveMeta();openSettings(true);break;
     case'dlgo':{closeSheet();dlStart();break}
     case'dlend':{closeSheet();dlEnd();break}
