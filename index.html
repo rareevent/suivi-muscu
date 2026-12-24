@@ -1738,7 +1738,7 @@ function rFoot(){
 function drawFocus(){
   const N=D.x.length,el=$('#run');
   if(!$('#rz0'))rK=null;
-  if(!$('#rx0')){el.innerHTML=`<div class="rx0" id="rx0"><header class="rh0"><button class="rb2" data-a="mini" aria-label="Réduire la séance">${ic('dn')}</button><div><b data-et>${clock((Date.now()-D.st)/1000)}</b><small id="rh1"></small></div><button class="rtm" data-a="finish">Terminer</button></header><nav class="rl1" id="rl1" aria-label="Exercices de la séance"></nav><div class="rhz" id="rhz"><div id="rz0"></div><div class="rsh"></div><div class="rsd" id="rsd"></div><div class="rn0" id="rn0"></div></div><section class="rw1" id="rw1"></section></div><footer class="rf0" id="rf0"></footer>`}
+  if(!$('#rx0')){el.innerHTML=`<div class="rx0" id="rx0"><header class="rh0"><button class="rb2" data-a="quit" aria-label="Fermer la séance">${PX}</button><div><b data-et>${clock((Date.now()-D.st)/1000)}</b><small id="rh1"></small></div><button class="rtm" data-a="finish">Terminer</button></header><nav class="rl1" id="rl1" aria-label="Exercices de la séance"></nav><div class="rhz" id="rhz"><div id="rz0"></div><div class="rsh"></div><div class="rsd" id="rsd"></div><div class="rn0" id="rn0"></div></div><section class="rw1" id="rw1"></section></div><footer class="rf0" id="rf0"></footer>`}
   $('#rh1').textContent=(D.dl?'Décharge, ':D.rp?'Reprise, ':'')+niceT(D.t);
   if(!N){$('#rl1').innerHTML='';$('#rz0').innerHTML='';$('#rsd').innerHTML='';rK=null;$('#rn0').innerHTML='<h1>Séance libre</h1><p>Ajoute ton premier exercice</p>';$('#rw1').hidden=true;$('#rf0').innerHTML='<button class="rv1" data-a="addex">Ajouter un exercice</button>';return}
   $('#rw1').hidden=false;fI=Math.max(0,Math.min(fI,N-1));
@@ -1758,6 +1758,13 @@ function fGo(k){if(k<0||k>=D.x.length)return;fI=k;if(rest&&rest.done)rest=null;d
 {let sx=null,sy=0;const r=$('#run');r.addEventListener('touchstart',ev=>{const t=ev.touches[0];sx=ev.target.closest('#rhz')&&!ev.target.closest('button')?t.clientX:null;sy=t.clientY},{passive:true});
 r.addEventListener('touchend',ev=>{if(sx==null||!D)return;const t=ev.changedTouches[0],dx=t.clientX-sx;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(t.clientY-sy)&&D.x.length>1)fGo((fI+(dx<0?1:-1)+D.x.length)%D.x.length)},{passive:true});
 r.addEventListener('focusin',ev=>{const x=ev.target;if(x.dataset.ff){const v0=x.value;setTimeout(()=>{if(x.value===v0)try{x.setSelectionRange(0,99)}catch(e){}},0)}})}
+function openQuit(sure){
+  const n=D.x.reduce((a,e)=>a+nDone(e),0),h=(t,d)=>`<div class="sth"><div><h2>${t}</h2><p>${d}</p></div><button class="rb2" data-a="close" aria-label="Fermer">${PX}</button></div>`;
+  if(sure&&n){sheet(`${h('Abandonner la séance ?',n>1?`Tes ${n} séries validées seront supprimées`:'Ta série validée sera supprimée')}<div class="acts"><button class="btn" data-a="drop">Oui, abandonner</button><button class="btn2" data-a="close">Continuer la séance</button></div>`);return}
+  if(sure){$('#sheet').innerHTML='';dropDraft();closeSheet();closeRun();toast('Séance abandonnée');return}
+  const b=(a,t,s,x='')=>`<button data-a="${a}" class="${x}"><span>${t}<small>${s}</small></span>${ic('chev')}</button>`;
+  sheet(`${h('Fermer la séance',n?`${plS(n,'série')} validée${n>1?'s':''}`:'Aucune série validée')}<div class="mn0">${b('mini','Réduire','Le chrono continue, tu reprends quand tu veux')}${n?b('finish','Terminer et enregistrer','Elle compte dans ton historique'):''}${b('discard','Abandonner',n?'Rien ne sera enregistré':'Fermer sans rien enregistrer')}</div><div class="acts"><button class="btn" data-a="close">Continuer la séance</button></div>`);
+}
 function openExM(i){
   const e=D.x[i],st=stagInfo(e.n),v=restOf(e.n),b=(a,t,s,x='')=>`<button data-a="${a}" data-i="${i}" data-n="${esc(e.n)}" class="${x}"><span>${t}${s?`<small>${s}</small>`:''}</span>${ic('chev')}</button>`;
   sheet(`<div class="sth"><h2>${esc(e.n)}</h2><button class="rb2" data-a="close" aria-label="Fermer">${PX}</button></div>
@@ -2495,7 +2502,9 @@ document.addEventListener('click',ev=>{
     case'fnav':fGo((fI+(+b.dataset.d)+D.x.length)%D.x.length);break;
     case'fgo':if(!$('#shb').hidden)closeSheet();fGo(+b.dataset.i);break;
     case'later':{const e=D.x[fI],k=fI,n=nextE(fI);if(n<0)break;e.later=true;saveDraft();fGo(n);toast('Mis de côté, on y revient à la fin',()=>{delete e.later;saveDraft();fGo(k)});break}
-    case'mini':{const r0=rest;closeRun();rest=r0;break}
+    case'mini':{const r0=rest;closeSheet();closeRun();rest=r0;break}
+    case'quit':openQuit();break;
+    case'drop':dropDraft();closeSheet();closeRun();toast('Séance abandonnée');break;
     case'rck':{audio();const j=+b.dataset.j;validateSet(fI,j);const n=document.querySelector(`.rr0[data-j="${j}"] .ck3`);n&&n.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&n.animate([{transform:'scale(.7)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1.6,.36,1)'});break}
     case'sless':{const e=D.x[fI],i2=fI;if(e.s.length<2){toast('Garde au moins une série');break}const old=e.s.pop();saveDraft();drawFocus();if(old.d)toast('Série supprimée',()=>{e.s.push(old);saveDraft();fI=i2;drawFocus()});break}
     case'rdur':openExM(Math.max(0,D.x.findIndex(x=>rest&&x.n===rest.n)));break;
@@ -2636,7 +2645,7 @@ document.addEventListener('click',ev=>{
     case'rst':{if(!rest)break;const d=+b.dataset.d;if(!d||rest.done){rest=null;$('#rest').hidden=true;if(GM1)drawFocus();break}rest.end+=d*1000;rest.tot=Math.max(1,rest.tot+d);tick();break}
     case'finish':finish();break;
     case'save':save();break;
-    case'discard':confirmS('Abandonner la séance ?','Les séries notées dans cette séance seront perdues.','Abandonner',()=>{dropDraft();closeRun()});break;
+    case'discard':openQuit(true);break;
     case'mvr':{const k=R.findIndex(r=>r.id===b.dataset.id),n=k+(+b.dataset.d);if(n<0||n>=R.length)break;[R[k],R[n]]=[R[n],R[k]];R.forEach((r,o)=>r.o=o);inval();R.forEach(saveRoutine);const O=[...document.querySelectorAll('.or0>div')].map(e=>[e.dataset.id,e.getBoundingClientRect().top]);render();if(O.length){ordS();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of document.querySelectorAll('.or0>div')){const p=O.find(o=>o[0]===e.dataset.id),y=p?p[1]-e.getBoundingClientRect().top:0;if(y)e.animate([{transform:`translate3d(0,${y}px,0)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}}break}
     case'editr':closeSheet();editR(R.find(r=>r.id===b.dataset.id));break;
     case'newr':editR(null);break;
