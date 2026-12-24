@@ -51,6 +51,19 @@ input,textarea{font:16px var(--mono);color:var(--ink)}
 .bbo{font-size:14px;line-height:20px;color:var(--mu);padding:12px 2px 6px}.bbc{width:100%;margin-top:18px}
 .bbw0{display:flex;flex-wrap:wrap;gap:8px}.bbw0 button{min-height:44px;border-radius:22px;padding:0 16px;background:#232326;font:500 15px var(--sans);letter-spacing:-.01em;color:#c9c9ce;transition:background .2s,color .2s}.bbw0 [aria-pressed=true]{background:#fff;color:#0b0b0c}
 </style>
+<style>
+.sheet:has(.fi0){height:94vh;height:94dvh;max-height:none;overflow:hidden;padding:0;background:var(--sil);color:#0b0b0c}.sheet:has(.fi0) .grab{display:none}
+.fi0{position:relative;height:100%}.fis{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 12px calc(env(safe-area-inset-bottom) + 104px)}.fis::-webkit-scrollbar{display:none}
+.fiv{border-radius:26px;overflow:hidden;background:#000;height:min(366px,40vh);display:grid;place-items:center}.fiv .fxw{margin:0;height:100%;width:auto;aspect-ratio:1;border-radius:0;background:#000;box-shadow:none}.sheet .fix{position:absolute;right:22px;top:22px;z-index:3;width:46px;height:46px;color:#fff;background:#1d1d20}.fix svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fib{padding:18px 8px 0}.fib p{font-size:14px;line-height:18px;color:#3f4045;margin:0}.sheet .fib h2{font-size:29px;line-height:31px;font-weight:500;letter-spacing:-.045em;margin:3px 0 16px;text-wrap:balance;color:#0b0b0c}
+.fik{display:flex;justify-content:space-between;gap:12px}.fik small{display:block;font-size:14px;line-height:18px;color:#3f4045}.fik b{display:block;font-size:19px;line-height:24px;font-weight:500;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fib section{border-top:1px solid rgba(0,0,0,.12);margin-top:18px;padding-top:16px}.fih{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.fih b{font-size:17px;font-weight:500;letter-spacing:-.025em}.fih span{font-size:14px;color:#3f4045;text-align:right}
+.fir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.fir.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.fir i{font-style:normal;text-align:center;border-radius:22px;background:rgba(255,255,255,.55);padding:12px 4px;font-size:16px;line-height:20px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fip{margin-top:4px}.fip>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}.fip>div[hidden]{display:none}.fip>div+div{border-top:1px solid rgba(0,0,0,.1)}.fip b{font-size:19px;font-weight:500;letter-spacing:-.035em}.fip span{font-size:15px;color:#3f4045}.fip>div:first-child{min-height:68px}.fip>div:first-child b{font-size:36px;line-height:40px;letter-spacing:-.055em}
+.fil{display:block;width:100%;min-height:50px;border-radius:25px;background:rgba(0,0,0,.08);font:500 15px var(--sans);letter-spacing:-.01em;color:#0b0b0c;margin-top:10px}.fil:active{background:rgba(0,0,0,.14)}.fib p.fi9{font-size:15px;line-height:21px}
+.fif{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 12px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(rgba(186,186,192,0),#b8b8be 45%);pointer-events:none}.fif button{pointer-events:auto;display:block;width:100%;height:60px;border-radius:30px;background:#0b0b0c;color:#fff;font:600 16px var(--sans);letter-spacing:-.015em;transition:transform .22s var(--ez)}.fif button:active{transform:scale(.97)}
+@media(max-width:350px){.sheet .fib h2{font-size:25px;line-height:28px}.fik b{font-size:17px}.fir i{font-size:14px}}
+</style>
 </head><body>
 
 <style>
@@ -2428,7 +2441,7 @@ const EPA=/\s*\((haltères?|machine|barre|barre ez|poulie|câble|smith|machine s
 let bbM=null;
 function pick(title,cb,opts){pickFn=cb;pickCtx={title,opts:opts===true?{onlyW:1}:(opts||{})};PF={q:'',m:pickCtx.opts.m||'',e:'',lim:50,y:0};drawPick()}
 /* meilleure série de chaque exercice, calculée une seule fois à l'ouverture */
-function bbRec(){const M={};for(const s of S().list)for(const e of s.x)for(const t of e.s){if(!t.r)continue;const v=t.w>0?1e4+e1(t.w,t.r):t.r;if(!M[e.n]||v>M[e.n].v)M[e.n]={v,t}}return M}
+function bbRec(){const M={},A={};for(const s of S().list)for(const e of s.x)for(const t of e.s){if(!t.r)continue;if(A[e.n]==null)A[e.n]=asst(e.n);const v=A[e.n]?1e6-(t.w||0)*1e3+t.r:t.w>0?1e4+e1(t.w,t.r):t.r;if(!M[e.n]||v>M[e.n].v)M[e.n]={v,t}}return M}
 function bbK(m,e,q0){const{opts}=pickCtx,W=norm((q0||'').trim()).split(/\s+/).filter(Boolean);
   return known().filter(x=>{if(opts.onlyW&&x.cardio)return false;const d=meta(x.n);if(m&&d.m!==m||e&&d.q!==e)return false;if(!W.length)return true;const h=norm([x.n,MUS[d.m]||'',EQ[d.q]||''].join(' '));return W.every(w=>h.includes(w))})}
 function drawPick(){
@@ -2483,11 +2496,29 @@ function drawCreate(){
   <button class="btn bbc" data-a="crok">Créer et ajouter</button>`,()=>{const i=$('#crn');i.addEventListener('input',e=>{CR.n=e.target.value});i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()})});
 }
 function bestOf(n){let b=null,bv=0,bs=null;for(const s of S().list){const e=s.x.find(x=>x.n===n);if(!e)continue;for(const t of e.s){const v=e1(t.w,t.r);if(v>bv){bv=v;b=t;bs=s}}}return b?{t:b,s:bs}:null}
+/* ajouter l'exercice à une de tes séances */
+function openAddTo(){const{n}=FIS,k=meta(n);
+  sheet(`<div class="sth"><div><h2>Ajouter à une séance</h2><p>${esc(shN(n))}</p></div><button class="rb2" data-a="fiback" aria-label="Retour à l'exercice">${BKA}</button></div>
+  <div class="mn0">${R.map(r=>{const has=r.x.some(e=>e.n===n);return`<button data-a="fito" data-id="${esc(r.id)}" ${has?'disabled style="opacity:.45"':''}><span>${esc(r.name)}<small>${has?'Déjà dedans':plS(r.x.length,'exercice')}</small></span></button>`}).join('')}<button data-a="fito" data-id=""><span>Nouvelle séance<small>Avec cet exercice pour commencer</small></span></button></div>`)}
+/* machines assistées : moins il y a de kilos, plus c'est dur */
+const asst=n=>/assist/i.test(n);
+/* chaque nouvelle charge atteinte, avec la date de la première fois */
+function paliers(n){const P=[],inv=asst(n);let m=null;const L=[...S().list].sort((a,b)=>a.s<b.s?-1:1);
+  for(const x of L){const e=x.x.find(y=>y.n===n);if(!e||x.dl)continue;const W=e.s.filter(t=>t.r).map(t=>t.w||0);if(!W.length)continue;const w=inv?Math.min(...W):Math.max(...W);if(m===null||(inv?w<m:w>m)){P.push({w,s:x.s});m=w}}
+  return P.length===1&&!P[0].w?[]:P}
+let FIS=null;
+const fdy=x=>{const d=pd(x);return`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`};
 function exInfo(n,fromPick){
-  const d=meta(n),k=S().ex[n],l=lastFor(n),b=bestOf(n),cardio=d.m==='cardio'||(k&&k.cardio);
-  sheet(`<div class="fxw" id="fx"></div><span class="lb">${MUS[d.m]||''} · ${EQ[d.q]||''}</span><h2 style="margin-top:8px">${esc(n)}</h2>
-  ${k&&k.c?`<div class="rc3"><div><span class="lb">Fois</span><b>${k.c}</b></div><div><span class="lb">Record</span><b>${b?esc(setTxt(b.t)):l?esc(setTxt(l.e.s[0])):'—'}</b></div><div><span class="lb">Dernière</span><b>${l?ago(pd(l.s.s)).replace('il y a ',''):'—'}</b></div></div>${l?`<div class="rows"><div><span>Dernière fois<small>${fdate(pd(l.s.s))}</small></span><span>${esc(l.e.s.map(setTxt).join('  '))}</span></div></div>`:''}`:'<p class="note" style="margin-top:10px">Tu ne l\'as jamais fait pour l\'instant.</p>'}
-  <div class="acts">${pickFn?`<button class="btn" data-a="pk" data-n="${esc(n)}">Choisir cet exercice</button>`:''}${k&&k.c&&!cardio&&$('#run').hidden?`<button class="btn2" data-a="exprog" data-n="${esc(n)}">Voir la progression</button>`:''}${fromPick?`<button class="btn2" data-a="pback">Retour à la liste</button>`:`<button class="btn2" data-a="close">Fermer</button>`}</div>`);
+  const d=meta(n),k=S().ex[n],l=lastFor(n),b=(bbRec()[n]||{}).t,cardio=d.m==='cardio'||(k&&k.cardio),P=cardio?[]:paliers(n).reverse(),run=!$('#run').hidden;FIS={n,fromPick};
+  const big=t=>t.r!=null?(t.w>0?`${fn(t.w,2)} kg × ${t.r}`:`${t.r} reps`):setTxt(t),nj=l?Math.round((d0(new Date())-d0(pd(l.s.s)))/864e5):0,dl=l?nj>59?Math.round(nj/30.4)+' mois':ago(pd(l.s.s)).replace('il y a ',''):'',gap=P.length>1?Math.abs(r1(P[0].w-P[P.length-1].w)):0;
+  sheet(`<div class="fi0"><div class="fis"><div class="fiv"><div class="fxw" id="fx"></div></div>
+  <button class="rb2 fix" data-a="${fromPick?'pback':'close'}" aria-label="${fromPick?'Retour à la liste':'Fermer'}">${fromPick?BKA:PX}</button>
+  <div class="fib"><p>${[MUS[d.m],EQ[d.q]&&(EQ[d.q][0].toLowerCase()+EQ[d.q].slice(1))].filter(Boolean).join(', ')}</p><h2>${esc(shN(n))}</h2>
+  ${k&&k.c&&l?`<div class="fik"><div><small>Record</small><b>${b?big(b):esc(setTxt(l.e.s[0]))}</b></div><div><small>Fait</small><b>${k.c} fois</b></div><div><small>Dernière</small><b>${dl[0].toUpperCase()+dl.slice(1)}</b></div></div>
+  <section><div class="fih"><b>Dernière fois</b><span>${fdate(pd(l.s.s))}</span></div><div class="fir${l.e.s.length%3===1&&l.e.s.length>1||l.e.s.length===2?' c2':''}">${l.e.s.map(t=>`<i>${esc(big(t))}</i>`).join('')}</div></section>
+  ${P.length?`<section><div class="fih"><b>Tes paliers</b>${gap?`<span>${asst(n)?`${fn(gap,2)} kg d'aide en moins`:`+${fn(gap,2)} kg en tout`}</span>`:''}</div><div class="fip">${P.map((x,q)=>`<div${q>4?' hidden':''}><b>${x.w?fn(x.w,2)+' kg':'Poids du corps'}</b><span>${q?'':'Depuis le '}${fdy(x.s)}</span></div>`).join('')}</div>${P.length>5?`<button class="fil" data-a="fimore">Voir les ${P.length} paliers</button>`:''}</section>`:''}
+  ${!cardio&&!run?`<button class="fil" data-a="exprog" data-n="${esc(n)}">Voir la courbe</button>`:''}`:'<p class="fi9">Tu ne l\'as jamais fait pour l\'instant.</p>'}</div></div>
+  <div class="fif">${pickFn?`<button data-a="pk" data-n="${esc(n)}">Choisir cet exercice</button>`:run?'<button data-a="close">Revenir à la séance</button>':`<button data-a="fiadd">Ajouter à une séance</button>`}</div></div>`);
   const el=$('#fx'),id=++anim,rm=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
   const fr=now=>{if(id!==anim||!el.isConnected)return;const ph=((now-t0)/2600)%1,t=rm?1:(1-Math.cos(ph*2*Math.PI))/2;el.innerHTML=FIG.svg(d.p,d.q,d.m,t,'big');if(!rm)requestAnimationFrame(fr)};
   if(d.i==null){requestAnimationFrame(fr);return}
@@ -2659,6 +2690,12 @@ document.addEventListener('click',ev=>{
     case'cr':CR[b.dataset.g]=b.dataset.k;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);break;
     case'crok':{const n=(CR.n||'').trim();if(!n){toast('Donne un nom à l\'exercice');break}if(!CR.m){toast('Choisis un muscle');break}const q=CR.q||'pdc',sim=Object.values(LIB).find(x=>x.m===CR.m&&x.q===q)||Object.values(LIB).find(x=>x.m===CR.m);META.cx=Object.assign({},META.cx,{[n]:{m:CR.m,q,p:sim?sim.p:'generic'}});saveMeta();inval();const f=pickFn;closeSheet();f&&f(n,CR.m==='cardio'?'c':null);break}
     case'exinfo':exInfo(b.dataset.n,!!$('#pl'));break;
+    case'fimore':b.previousElementSibling.querySelectorAll('[hidden]').forEach(x=>x.hidden=false);b.remove();break;
+    case'fiadd':anim++;openAddTo();break;
+    case'fiback':exInfo(FIS.n,FIS.fromPick);break;
+    case'fito':{const n=FIS.n,l=lastFor(n),e=Object.assign({n,sets:l?l.e.s.length:3},meta(n).m==='cardio'||(l&&isC(l.e))?{k:'c'}:{}),r=R.find(x=>x.id===b.dataset.id);
+      if(!r){editR(null);ER.x.push(e);drawER();break}
+      const old=r.x;r.x=[...old,e];inval();saveRoutine(r);closeSheet();render();toast('Ajouté à '+r.name,()=>{r.x=old;inval();saveRoutine(r);render()});break}
     case'exprog':stEx=b.dataset.n;closeSheet();go('stats');break;
     case'lib':pick('Bibliothèque',null,{browse:1});break;
     case'ck':{audio();const ex=b.closest('.ex'),ii=+ex.dataset.i,j=+b.closest('.sr').dataset.j;validateSet(ii,j);break}
