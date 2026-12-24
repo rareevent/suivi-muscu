@@ -112,7 +112,6 @@ input,textarea{font:16px var(--mono);color:var(--ink)}
   <button data-tab="accueil" aria-label="Accueil"><svg class="hs" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.500V20h-5.500v-6h-5v6H4z"/></svg></button>
   <button data-tab="seances" aria-label="Séances"><svg viewBox="0 0 24 24"><path d="M2.5 12h2M19.5 12h2M8 12h8"/><rect x="4.5" y="8" width="3.5" height="8" rx="1.2"/><rect x="16" y="8" width="3.5" height="8" rx="1.2"/></svg></button>
   <button data-tab="nutrition" aria-label="Nutrition"><svg viewBox="0 0 24 24"><path d="M12 8c-2.6-1.8-7-.8-7 4.4C5 16.6 7.9 20 10 20c.9 0 1.2-.5 2-.5s1.1.5 2 .5c2.1 0 5-3.4 5-7.6C19 7.2 14.6 6.2 12 8z"/><path d="M12 8c0-2 .9-3.6 3-4.5"/></svg></button>
-  <button data-tab="historique" aria-label="Historique"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></button>
   <button data-tab="stats" aria-label="Statistiques"><svg viewBox="0 0 24 24"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/></svg></button>
 </nav>
 <button class="livep" id="go" data-a="resume" hidden><i></i><span>Séance en cours</span><span data-el="14"></span></button>
@@ -2031,7 +2030,7 @@ function goalsCard(){const G=META.goals||{},ns=Object.keys(G).filter(n=>S().ex[n
     return `<button class="gl" data-a="goalgo" data-n="${esc(n)}"><div class="slh"><span>${esc(n)}<small>${fn(pi.cur,1)} / ${fn(g.v,1)} ${pi.u}</small></span><b class="a">${done?'★ atteint':left!=null?'J-'+Math.max(0,left):eta?whenTxt(eta):'—'}</b></div><div style="margin-top:10px">${ticks(f,1,30,true)}</div></button>`}).join('')}</section>`}
 
 /* ---------- navigation ---------- */
-const TABS=['accueil','seances','nutrition','historique','stats'];
+const TABS=['accueil','seances','nutrition','stats'];
 const ROUTES=[...TABS,'corps','coach'];
 let tab=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
 let anT='',anH=0;
@@ -2042,7 +2041,7 @@ function render(){
   document.body.dataset.tab=ready?tab:'';
   if(!ready)return;
   if(anT!==tab){anT=tab;const m=$('#main');m.classList.remove('an','nw');void m.offsetWidth;m.classList.add('an');clearTimeout(anH);anH=setTimeout(()=>m.classList.remove('an'),2000)}
-  $('#main').innerHTML=tab==='accueil'?vHome():tab==='seances'?vSeances():tab==='nutrition'?vNut():tab==='corps'?vCorps():tab==='coach'?vCoach():tab==='historique'?vHist():vStats();
+  $('#main').innerHTML=tab==='accueil'?vHome():tab==='seances'?vSeances():tab==='nutrition'?vNut():tab==='corps'?vCorps():tab==='coach'?vCoach():vStats();
   if(tab==='corps'){const cw=$('#cw');if(cw){if(!cw._o){cw._o=1;ro.observe(cw)}drawW(cw)}}
   if(tab==='stats')charts();
   if(tab==='accueil')railInit();
@@ -2225,22 +2224,7 @@ function openR(id){
   <div class="acts"><button class="btn" data-hold data-a="start" data-r="${esc(r.id)}">${holdIn('Commencer')}</button><div class="g2" ${nx===r?'style="grid-template-columns:1fr"':''}><button class="btn2" data-a="editr" data-id="${esc(r.id)}">Modifier</button>${nx===r?'':`<button class="btn2" data-a="setnext" data-id="${esc(r.id)}">Faire ensuite</button>`}</div></div>`);
 }
 
-/* ---------- historique ---------- */
-let histN=3;
-function vHist(){
-  const{list,prs}=S();if(!list.length)return'<p class="load note">Aucune séance pour l\'instant.</p>';
-  const first=pd(list[0].s);let h=`<div class="ph"><p class="lb">${list.length} séances depuis ${MO[first.getMonth()]} ${first.getFullYear()}</p><h1>Historique</h1></div>`;
-  let cur='',buf=[],nm=0,more=false;
-  const out=()=>{if(buf.length){nm++;h+=`<div class="mh"><span class="lb">${cur}</span><span class="lb">${buf.length}</span></div><section class="card hl">${buf.join('')}</section>`}buf=[]};
-  for(const s of [...list].reverse()){
-    const d=pd(s.s),m=`${MOL[d.getMonth()]} ${d.getFullYear()}`;if(m!==cur){out();cur=m;if(nm>=histN){more=true;break}}
-    const p=prs[s.id]?.length;
-    buf.push(`<button class="hrw" data-a="sess" data-id="${esc(s.id)}"><div class="dn2">${dm(d.getDate(),15)}<span>${DW[d.getDay()].replace('.','')}</span></div><div style="min-width:0"><h3>${esc(s.t)}</h3><div class="mt"><span>${fdur(mins(s))}</span><span>${fn(vol(s)/1000,1)} t</span>${p?`<span class="up">★ ${p}</span>`:''}${s.dl?'<span>décharge</span>':''}${s.rp?'<span>reprise</span>':''}</div></div>${ic('chev','chev')}</button>`);
-  }
-  if(!more)out();
-  if(more)h+=`<button class="more" data-a="histmore" style="margin-top:14px">Mois précédents</button>`;
-  return h;
-}
+/* ---------- séance passée (ouverte depuis le calendrier) ---------- */
 function openSess(id){
   const{list,prs}=S(),s=list.find(x=>x.id===id);if(!s)return;
   const d=pd(s.s),P=new Set(prs[s.id]||[]),mine=M.some(x=>x.id===id),mi=Math.round(mins(s));
@@ -2622,7 +2606,6 @@ document.addEventListener('click',ev=>{
     case'staglist':{const L2=stagList();sheet(`<span class="lb">À débloquer</span><h2 style="margin-top:10px">${L2.length} exercice${L2.length>1?'s':''} sans progrès</h2><div class="rows">${L2.map(([n,st])=>`<div data-a="stag" data-n="${esc(n)}" style="cursor:pointer"><span>${esc(n)}<small>${st.k} séances sans progrès${st.down?' · en baisse':''}</small></span><span class="up">voir ${ic('chev','chev')}</span></div>`).join('')}</div><div class="acts"><button class="btn2" data-a="close">Fermer</button></div>`);break}
     case'reord':ordS();break;
     case'pfs':pfSel(b.dataset.id);break;
-    case'histmore':histN+=6;render();break;
     case'stt':stTab=b.dataset.k;render();break;
     case'rangeo':sheet(`<span class="lb">Période</span><div class="acts" style="margin-top:14px">${[['3m','3 derniers mois'],['6m','6 derniers mois'],['1a','12 derniers mois'],['tout','Depuis le début']].map(([k,l])=>`<button class="${stR===k?'btn':'btn2'}" data-a="range" data-k="${k}">${l}</button>`).join('')}</div>`);break;
     case'exalt':openAlt(i);break;
