@@ -1916,38 +1916,41 @@ function swDel(el){
 /* ---------- widget iPhone ----------
    Rien ne part tant que « Relier le widget » n'a pas été touché. Seules les dates des séances sont envoyées.
    L'adresse (WL.id) reste sur l'appareil : ne jamais l'écrire dans ce dépôt, qui est public. */
-const WURL='https://jsonblob.com/api/jsonBlob';
+const WURL='https://textdb.dev/api/data/';
 let WL=LS.get('widget',null),wT=null,wBusy=false,wErr=false;
 const wLater=()=>{if(ONCL||!WL)return;clearTimeout(wT);wT=setTimeout(()=>wSend(),400)};
 function wMonths(){
   const a=new Date();a.setDate(1);a.setMonth(a.getMonth()-12);const from=dk(a),o={};
   for(const d of new Set(H.concat(M).map(x=>String(x.s||'').slice(0,10))))if(/^\d{4}-\d\d-\d\d$/.test(d)&&d>=from)(o[d.slice(0,7)]=o[d.slice(0,7)]||[]).push(+d.slice(8));
   const r={};for(const k of Object.keys(o).sort())r[k]=o[k].sort((x,y)=>x-y);return r}
-const wReq=(url,method,body)=>fetch(url,{method,headers:{'Content-Type':'application/json',Accept:'application/json'},body});
+/* textdb.dev : un texte par adresse. Écriture en text/plain exact, puis relecture pour être sûr que c'est bien arrivé. */
+async function wPut(id,txt){
+  const r=await fetch(WURL+id,{method:'POST',headers:{'Content-Type':'text/plain'},body:txt});if(!r.ok)throw new Error('HTTP '+r.status);
+  const g=await fetch(WURL+id,{cache:'no-store'});if(!g.ok||(await g.text())!==txt)throw new Error('relecture '+g.status)}
+const wId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function wSend(force){
   if(ONCL||!WL||!ready||!navigator.onLine)return;
   if(wBusy){wLater();return}
   const mois=wMonths(),k=JSON.stringify(mois);
   if(!force&&k===WL.k&&Date.now()-(WL.ok||0)<7*864e5)return;
   wBusy=true;const id=WL.id;
-  try{const r=await wReq(WURL+'/'+id,'PUT',JSON.stringify({v:1,at:Date.now(),mois}));if(!r.ok)throw new Error('HTTP '+r.status);
+  try{await wPut(id,JSON.stringify({v:1,at:Date.now(),mois}));
     wErr=false;if(WL&&WL.id===id){WL.k=k;WL.ok=Date.now();LS.set('widget',WL)}if(force)toast('Widget à jour')}
   catch(e){console.warn(e);wErr=true;if(force)toast('Envoi impossible pour le moment')}
   finally{wBusy=false}}
 async function wLink(){
   if(wBusy||WL)return;wBusy=true;
-  try{const mois=wMonths(),r=await wReq(WURL,'POST',JSON.stringify({v:1,at:Date.now(),mois}));if(!r.ok)throw new Error('HTTP '+r.status);
-    const id=(r.headers.get('Location')||r.headers.get('X-jsonblob')||'').split('/').pop();if(!/^[\w-]{8,64}$/.test(id))throw new Error('code absent');
+  try{const mois=wMonths(),id=wId();await wPut(id,JSON.stringify({v:1,at:Date.now(),mois}));
     WL={id,k:JSON.stringify(mois),ok:Date.now()};LS.set('widget',WL);wErr=false;toast('Widget relié')}
   catch(e){console.warn(e);toast('Connexion impossible pour le moment')}
   finally{wBusy=false}}
 async function wStop(){
   const id=WL&&WL.id;if(!id)return;
-  try{const r=await wReq(WURL+'/'+id,'DELETE');if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status)}catch(e){console.warn(e);toast('Suppression impossible, réessaie avec du réseau');return}
+  try{await wPut(id,'{}')}catch(e){console.warn(e);toast('Suppression impossible, réessaie avec du réseau');return}
   WL=null;LS.set('widget',null);toast('Widget déconnecté, dates effacées')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wLater()});
 window.addEventListener('online',()=>wLater());
-const wCard=()=>ONCL?'':`<div class="dl"><h3>Widget iPhone</h3><p class="note">${WL?(wErr?'Le dernier envoi a échoué. Il repartira à la prochaine ouverture.':'Relié. Chaque séance enregistrée coche son jour sur le widget.')+` Ton code : <b id="wcode" style="user-select:all;-webkit-user-select:all;word-break:break-all">${esc(WL.id)}</b>`:'Coche tout seul les jours où tu t\'entraînes. Seules les dates de tes séances sont envoyées à jsonblob.com, un service gratuit et sans compte. Qui a le code peut les lire.'}</p></div>
+const wCard=()=>ONCL?'':`<div class="dl"><h3>Widget iPhone</h3><p class="note">${WL?(wErr?'Le dernier envoi a échoué. Il repartira à la prochaine ouverture.':'Relié. Chaque séance enregistrée coche son jour sur le widget.')+` Ton code : <b id="wcode" style="user-select:all;-webkit-user-select:all;word-break:break-all">${esc(WL.id)}</b>`:'Coche tout seul les jours où tu t\'entraînes. Seules les dates de tes séances sont envoyées à textdb.dev, un service gratuit et sans compte. Qui a le code peut les lire et les modifier.'}</p></div>
   ${WL?'<div class="g2" style="margin-top:14px"><button class="btn2" data-a="wcopy" style="min-height:50px">Copier le code</button><button class="btn2" data-a="wsend" style="min-height:50px">Envoyer</button></div><button class="btn2" data-a="wstop" style="min-height:50px;width:100%;margin-top:8px">Déconnecter</button>':'<button class="btn2" data-a="wlink" style="min-height:50px;width:100%;margin-top:14px">Relier le widget</button>'}`;
 
 /* ---------- sauvegarde ---------- */
